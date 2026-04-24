@@ -15,7 +15,6 @@ ALLOWED_HOSTS = ['*']
 # ── Application definition ──────────────────────────────────────────
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
@@ -23,9 +22,10 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django.contrib.sites',
 
-    # Third-party
+    # Third-party – unfold MUST come before django.contrib.admin
     'unfold',
-    'unfold.contrib.filters',          # optional filters plugin
+    'unfold.contrib.filters',
+    'django.contrib.admin',
     'allauth',
     'allauth.account',
     'allauth.socialaccount',
