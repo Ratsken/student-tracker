@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Supervisor Dashboard{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
+            <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/></svg>
+        </div>
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">Supervisor Dashboard</h1>
+            <p class="text-sm text-slate-500">Overview of all students and courses</p>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Row -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <div class="text-3xl font-bold text-blue-600">{{ total_students }}</div>
+        <div class="text-sm text-slate-500 mt-1">Total Students</div>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <div class="text-3xl font-bold text-emerald-600">{{ total_courses }}</div>
+        <div class="text-sm text-slate-500 mt-1">Active Courses</div>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <div class="text-3xl font-bold text-purple-600">{{ total_projects }}</div>
+        <div class="text-sm text-slate-500 mt-1">Total Projects</div>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <div class="text-3xl font-bold {% if avg_attendance >= 75 %}text-green-600{% elif avg_attendance >= 50 %}text-amber-600{% else %}text-red-600{% endif %}">{{ avg_attendance }}%</div>
+        <div class="text-sm text-slate-500 mt-1">Avg Attendance</div>
+    </div>
+</div>
+
+<!-- Student List -->
+<div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+    <div class="p-4 sm:p-6 border-b border-slate-200 flex items-center justify-between">
+        <h2 class="text-lg font-semibold text-slate-800">All Students</h2>
+        <a href="/admin/core/studentprofile/" class="text-sm text-blue-600 hover:text-blue-700 font-medium">Manage in Admin</a>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="text-left text-slate-500 bg-slate-50">
+                    <th class="px-4 sm:px-6 py-3 font-medium">Name</th>
+                    <th class="px-4 sm:px-6 py-3 font-medium hidden sm:table-cell">Email</th>
+                    <th class="px-4 sm:px-6 py-3 font-medium hidden md:table-cell">Enrolled</th>
+                    <th class="px-4 sm:px-6 py-3 font-medium">Role</th>
+                    <th class="px-4 sm:px-6 py-3 font-medium">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for student in students %}
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-4 sm:px-6 py-3">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+                                <span class="text-sm font-bold text-blue-600">{{ student.full_name.0 }}</span>
+                            </div>
+                            <span class="font-medium text-slate-700">{{ student.full_name }}</span>
+                        </div>
+                    </td>
+                    <td class="px-4 sm:px-6 py-3 text-slate-500 hidden sm:table-cell">{{ student.user.email }}</td>
+                    <td class="px-4 sm:px-6 py-3 text-slate-400 hidden md:table-cell">{{ student.enrollment_date|date:"M d, Y" }}</td>
+                    <td class="px-4 sm:px-6 py-3">
+                        {% if student.supervisor %}
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">Supervisor</span>
+                        {% else %}
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">Student</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 sm:px-6 py-3">
+                        <a href="{% url 'supervisor_student_detail' student.id %}"
+                           class="text-blue-600 hover:text-blue-700 font-medium text-sm hover:underline">
+                            View Details
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if not students %}
+    <div class="p-8 text-center text-slate-400">
+        <p>No students registered yet. Use the admin to create accounts.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

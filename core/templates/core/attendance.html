@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance – {{ profile.full_name }}{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-2xl font-bold text-slate-800">Attendance Records</h1>
+    <p class="text-sm text-slate-500 mt-1">Track your class attendance across all courses</p>
+</div>
+
+<!-- Attendance Summary -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <div class="flex items-center">
+            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
+                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            </div>
+            <div>
+                <div class="text-2xl font-bold text-slate-800">{{ present_count }}</div>
+                <div class="text-sm text-slate-500">Days Present</div>
+            </div>
+        </div>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <div class="flex items-center">
+            <div class="w-12 h-12 bg-slate-100 rounded-lg flex items-center justify-center mr-4">
+                <svg class="w-6 h-6 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div>
+                <div class="text-2xl font-bold text-slate-800">{{ total_count }}</div>
+                <div class="text-sm text-slate-500">Total Records</div>
+            </div>
+        </div>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <div class="flex items-center">
+            <div class="w-12 h-12 rounded-lg flex items-center justify-center mr-4 {% if attendance_rate >= 75 %}bg-green-100{% elif attendance_rate >= 50 %}bg-amber-100{% else %}bg-red-100{% endif %}">
+                <svg class="w-6 h-6 {% if attendance_rate >= 75 %}text-green-600{% elif attendance_rate >= 50 %}text-amber-600{% else %}text-red-600{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            </div>
+            <div>
+                <div class="text-2xl font-bold {% if attendance_rate >= 75 %}text-green-600{% elif attendance_rate >= 50 %}text-amber-600{% else %}text-red-600{% endif %}">{{ attendance_rate }}%</div>
+                <div class="text-sm text-slate-500">Attendance Rate</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Attendance Progress Bar -->
+<div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
+    <div class="flex items-center justify-between mb-2">
+        <span class="text-sm font-medium text-slate-700">Overall Attendance</span>
+        <span class="text-sm font-bold {% if attendance_rate >= 75 %}text-green-600{% elif attendance_rate >= 50 %}text-amber-600{% else %}text-red-600{% endif %}">{{ attendance_rate }}%</span>
+    </div>
+    <div class="w-full bg-slate-200 rounded-full h-3">
+        <div class="h-3 rounded-full transition-all duration-500 {% if attendance_rate >= 75 %}bg-green-500{% elif attendance_rate >= 50 %}bg-amber-500{% else %}bg-red-500{% endif %}"
+             style="width: {{ attendance_rate }}%"></div>
+    </div>
+</div>
+
+<!-- Attendance Records Table -->
+<div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+    <div class="p-4 sm:p-6 border-b border-slate-200">
+        <h2 class="text-lg font-semibold text-slate-800">All Records</h2>
+    </div>
+    {% if attendances %}
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="text-left text-slate-500 bg-slate-50">
+                    <th class="px-4 sm:px-6 py-3 font-medium">Date</th>
+                    <th class="px-4 sm:px-6 py-3 font-medium">Course</th>
+                    <th class="px-4 sm:px-6 py-3 font-medium">Status</th>
+                    <th class="px-4 sm:px-6 py-3 font-medium hidden md:table-cell">Remarks</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for att in attendances %}
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-4 sm:px-6 py-3 text-slate-700">{{ att.date|date:"M d, Y" }}</td>
+                    <td class="px-4 sm:px-6 py-3">
+                        <span class="font-medium text-slate-700">{{ att.course.code }}</span>
+                        <span class="text-slate-400 ml-1 hidden sm:inline">– {{ att.course.name }}</span>
+                    </td>
+                    <td class="px-4 sm:px-6 py-3">
+                        {% if att.present %}
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                            <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                            Present
+                        </span>
+                        {% else %}
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                            <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                            Absent
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 sm:px-6 py-3 text-slate-400 hidden md:table-cell">{{ att.remarks }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="p-8 text-center text-slate-400">
+        <svg class="w-12 h-12 mx-auto mb-3 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        <p>No attendance records found.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Profile – {{ profile.full_name }}{% endblock %}
+
+{% block content %}
+<!-- Profile Header -->
+<div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden mb-6">
+    <div class="bg-gradient-to-r from-blue-600 to-blue-700 h-32"></div>
+    <div class="px-4 sm:px-6 pb-6 -mt-12">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:space-x-4">
+            <div class="w-24 h-24 bg-white rounded-full border-4 border-white shadow-md flex items-center justify-center">
+                <span class="text-3xl font-bold text-blue-600">{{ profile.full_name.0 }}</span>
+            </div>
+            <div class="mt-3 sm:mt-0 sm:pb-1">
+                <h1 class="text-2xl font-bold text-slate-800">{{ profile.full_name }}</h1>
+                <p class="text-sm text-slate-500">{{ user.email }} &middot; Enrolled {{ profile.enrollment_date|date:"M d, Y" }}</p>
+                {% if profile.supervisor %}
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 mt-1">
+                    Supervisor
+                </span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Stats Cards -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 text-center">
+        <div class="text-3xl font-bold text-blue-600">{{ total_attendances }}</div>
+        <div class="text-sm text-slate-500 mt-1">Days Present</div>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 text-center">
+        <div class="text-3xl font-bold text-emerald-600">{{ total_projects }}</div>
+        <div class="text-sm text-slate-500 mt-1">Projects</div>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 text-center">
+        <div class="text-3xl font-bold text-purple-600">{{ total_assessments }}</div>
+        <div class="text-sm text-slate-500 mt-1">Assessments</div>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 text-center">
+        <div class="text-3xl font-bold text-slate-700">{{ courses|length }}</div>
+        <div class="text-sm text-slate-500 mt-1">Courses</div>
+    </div>
+</div>
+
+<!-- Enrolled Courses -->
+{% if courses %}
+<div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
+    <h2 class="text-lg font-semibold text-slate-800 mb-3">Enrolled Courses</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {% for course in courses %}
+        <div class="border border-slate-200 rounded-lg p-3 hover:shadow-sm transition-shadow">
+            <div class="font-medium text-slate-800">{{ course.code }}</div>
+            <div class="text-sm text-slate-500">{{ course.name }}</div>
+            <div class="text-xs text-slate-400 mt-1">{{ course.credits }} credits</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Recent Activity - 2 column on desktop -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Recent Attendance -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
+        <div class="flex items-center justify-between mb-3">
+            <h2 class="text-lg font-semibold text-slate-800">Recent Attendance</h2>
+            <a href="{% url 'attendance' %}" class="text-sm text-blue-600 hover:text-blue-700 font-medium">View All</a>
+        </div>
+        {% if recent_attendances %}
+        <div class="space-y-2">
+            {% for att in recent_attendances %}
+            <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
+                <div>
+                    <div class="text-sm font-medium text-slate-700">{{ att.course.code }}</div>
+                    <div class="text-xs text-slate-400">{{ att.date|date:"M d, Y" }}</div>
+                </div>
+                {% if att.present %}
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Present</span>
+                {% else %}
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Absent</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-sm text-slate-400 text-center py-4">No attendance records yet.</p>
+        {% endif %}
+    </div>
+
+    <!-- Recent Projects -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
+        <div class="flex items-center justify-between mb-3">
+            <h2 class="text-lg font-semibold text-slate-800">Recent Projects</h2>
+            <a href="{% url 'projects' %}" class="text-sm text-blue-600 hover:text-blue-700 font-medium">View All</a>
+        </div>
+        {% if recent_projects %}
+        <div class="space-y-2">
+            {% for proj in recent_projects %}
+            <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
+                <div>
+                    <div class="text-sm font-medium text-slate-700">{{ proj.title }}</div>
+                    <div class="text-xs text-slate-400">{{ proj.course.code }}</div>
+                </div>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium
+                    {% if proj.status == 'graded' %}bg-blue-100 text-blue-800
+                    {% elif proj.status == 'submitted' %}bg-emerald-100 text-emerald-800
+                    {% elif proj.status == 'in_progress' %}bg-amber-100 text-amber-800
+                    {% else %}bg-slate-100 text-slate-600{% endif %}">
+                    {{ proj.get_status_display }}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-sm text-slate-400 text-center py-4">No projects yet.</p>
+        {% endif %}
+    </div>
+
+    <!-- Recent Assessments -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 lg:col-span-2">
+        <div class="flex items-center justify-between mb-3">
+            <h2 class="text-lg font-semibold text-slate-800">Recent Assessments</h2>
+            <a href="{% url 'assessments' %}" class="text-sm text-blue-600 hover:text-blue-700 font-medium">View All</a>
+        </div>
+        {% if recent_assessments %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="text-left text-slate-500 border-b border-slate-200">
+                        <th class="pb-2 font-medium">Test</th>
+                        <th class="pb-2 font-medium hidden sm:table-cell">Course</th>
+                        <th class="pb-2 font-medium">Score</th>
+                        <th class="pb-2 font-medium hidden sm:table-cell">Grade</th>
+                        <th class="pb-2 font-medium hidden md:table-cell">Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in recent_assessments %}
+                    <tr class="border-b border-slate-100 last:border-0">
+                        <td class="py-2 text-slate-700 font-medium">{{ a.test_name }}</td>
+                        <td class="py-2 text-slate-500 hidden sm:table-cell">{{ a.course.code }}</td>
+                        <td class="py-2">
+                            <span class="font-medium {% if a.percentage >= 70 %}text-green-600{% elif a.percentage >= 50 %}text-amber-600{% else %}text-red-600{% endif %}">
+                                {{ a.score }}/{{ a.max_score }}
+                            </span>
+                        </td>
+                        <td class="py-2 hidden sm:table-cell">
+                            <span class="px-2 py-0.5 rounded text-xs font-medium
+                                {% if a.letter_grade == 'A' %}bg-green-100 text-green-800
+                                {% elif a.letter_grade == 'B' %}bg-blue-100 text-blue-800
+                                {% elif a.letter_grade == 'C' %}bg-amber-100 text-amber-800
+                                {% else %}bg-red-100 text-red-800{% endif %}">
+                                {{ a.letter_grade }}
+                            </span>
+                        </td>
+                        <td class="py-2 text-slate-400 hidden md:table-cell">{{ a.date|date:"M d, Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-sm text-slate-400 text-center py-4">No assessments yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
