@@ -1,0 +1,12 @@
+# Core
+Django==6.0.4
+
+# Auth
+django-allauth==65.16.1
+
+# UI / Admin
+django-tailwind==4.4.2
+django-unfold==0.90.0
+
+# Media
+Pillow==12.2.0
